@@ -53,7 +53,7 @@ class RolePermissionsTest extends TestCase
             [Complaint::firstOrFail(), true, false, true, $isAdmin],
             [DocumentRequest::firstOrFail(), true, false, true, false],
             [DocumentType::whereHas('documentRequests')->firstOrFail(), true, true, true, false],
-            [Resident::firstOrFail(), true, false, false, false],
+            [Resident::firstOrFail(), $isAdmin, false, false, false],
             [$staff, $isAdmin, $isAdmin, $isAdmin, false],
             [$log, $isAdmin, false, false, false],
         ];
@@ -78,6 +78,7 @@ class RolePermissionsTest extends TestCase
 
     #[TestWith(['/admin/barangay-employees'])]
     #[TestWith(['/admin/audit-logs'])]
+    #[TestWith(['/admin/residents'])]
     public function test_staff_cannot_open_admin_only_pages(string $url): void
     {
         [$admin, $staff] = $this->prepareDemo();
@@ -86,16 +87,18 @@ class RolePermissionsTest extends TestCase
 
     #[TestWith(['admin'])]
     #[TestWith(['staff'])]
-    public function test_sidebar_matches_role_and_residents_are_read_only(string $role): void
+    public function test_sidebar_matches_role_and_resident_profile_editing_is_unavailable(string $role): void
     {
         [$admin, $staff] = $this->prepareDemo();
         $this->actingAs($role === 'admin' ? $admin : $staff, 'employee');
         $response = $this->get('/admin');
-        $response->assertOk()->assertSee('/admin/residents')->assertSee('/admin/announcements')->assertSee('/admin/document-types')->assertSee('/admin/document-requests')->assertSee('/admin/complaints');
+        $response->assertOk()->assertSee('/admin/announcements')->assertSee('/admin/document-types')->assertSee('/admin/document-requests')->assertSee('/admin/complaints');
         if ($role === 'staff') {
-            $response->assertDontSee('/admin/barangay-employees')->assertDontSee('/admin/audit-logs');
+            $response->assertDontSee('/admin/barangay-employees')->assertDontSee('/admin/audit-logs')
+                ->assertDontSee('/admin/residents')->assertDontSee('Resident Records');
         } else {
-            $response->assertSee('/admin/barangay-employees')->assertSee('/admin/audit-logs');
+            $response->assertSee('/admin/barangay-employees')->assertSee('/admin/audit-logs')
+                ->assertSee('/admin/residents')->assertSee('Resident Records');
         }
         $this->get('/admin/residents/'.Resident::firstOrFail()->id.'/edit')->assertNotFound();
     }
@@ -180,7 +183,7 @@ class RolePermissionsTest extends TestCase
         $this->actingAs($actor, 'employee');
         $page = 'App\\Filament\\Resources\\'.$resource.'\\Pages\\List'.$resource;
         $component = Livewire::test($page);
-        if ($role === 'staff' && in_array($resource, ['BarangayEmployees', 'AuditLogs'], true)) {
+        if ($role === 'staff' && in_array($resource, ['BarangayEmployees', 'AuditLogs', 'Residents'], true)) {
             $component->assertForbidden();
 
             return;
@@ -189,7 +192,7 @@ class RolePermissionsTest extends TestCase
         $record = $model::firstOrFail();
         $component->assertSuccessful()->assertCanSeeTableRecords([$record]);
         $this->assertSame([], $component->instance()->getTable()->getBulkActions());
-        if (in_array($resource, ['BarangayEmployees', 'AuditLogs'], true)) {
+        if (in_array($resource, ['BarangayEmployees', 'AuditLogs', 'Complaints'], true)) {
             $component->assertTableActionDoesNotExist('delete');
         } elseif (Gate::forUser($actor)->allows('delete', $record)) {
             $component->assertTableActionVisible('delete', $record);

@@ -52,4 +52,15 @@ class GlobalSearchTest extends TestCase
             $search->set('search', $term)->assertSuccessful();
         }
     }
+
+    public function test_staff_global_search_does_not_expose_resident_records(): void
+    {
+        $this->actingAs(BarangayEmployee::factory()->create(), 'employee');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $resident = Resident::factory()->create(['first_name' => 'PrivateResidentExample']);
+
+        Livewire::test(GlobalSearch::class)->set('search', 'PrivateResidentExample')
+            ->assertSuccessful()->assertDontSeeText('PrivateResidentExample')
+            ->assertDontSee(ResidentResource::getUrl('view', ['record' => $resident]), false);
+    }
 }

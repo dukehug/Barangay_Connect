@@ -26,7 +26,7 @@ class DashboardStats extends StatsOverviewWidget
         $pendingRequests = DocumentRequest::where('status', RequestStatus::Pending)->count();
         $openComplaints = Complaint::whereIn('status', [ComplaintStatus::Pending, ComplaintStatus::InProgress])->count();
 
-        return [
+        $stats = [
             Stat::make('Pending document requests', $pendingRequests)
                 ->description('Pending Document Requests')
                 ->descriptionIcon('lucide-file-text')
@@ -42,11 +42,16 @@ class DashboardStats extends StatsOverviewWidget
                 ->descriptionIcon('lucide-megaphone')
                 ->color('success')
                 ->url(AnnouncementResource::getUrl('index')),
-            Stat::make('Registered residents', Resident::count())
+        ];
+
+        if (ResidentResource::canViewAny()) {
+            $stats[] = Stat::make('Registered residents', Resident::count())
                 ->description('Total number of residents')
                 ->descriptionIcon('lucide-users')
                 ->color('warning')
-                ->url(ResidentResource::getUrl('index')),
-        ];
+                ->url(ResidentResource::getUrl('index'));
+        }
+
+        return $stats;
     }
 }

@@ -9,12 +9,12 @@ class ResidentPolicy
 {
     public function viewAny(BarangayEmployee $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     public function view(BarangayEmployee $user, Resident $record): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     public function create(BarangayEmployee $user): bool
@@ -25,6 +25,11 @@ class ResidentPolicy
     public function update(BarangayEmployee $user, Resident $record): bool
     {
         return false;
+    }
+
+    public function changePassword(BarangayEmployee $user, Resident $record): bool
+    {
+        return $user->isAdmin();
     }
 
     public function delete(BarangayEmployee $user, Resident $record): bool

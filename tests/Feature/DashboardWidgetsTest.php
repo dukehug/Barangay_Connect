@@ -24,6 +24,7 @@ use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionMethod;
 use Tests\TestCase;
 
@@ -39,19 +40,23 @@ class DashboardWidgetsTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }
 
-    public function test_cards_count_open_work_and_link_to_the_correct_lists(): void
+    #[TestWith(['admin'])]
+    #[TestWith(['staff'])]
+    public function test_cards_count_open_work_and_link_to_the_correct_lists(string $role): void
     {
         $this->prepareDemo();
+        Filament::auth()->user()->update(['role' => $role]);
         Announcement::create(['staff_id' => Filament::auth()->id(), 'title' => 'Published', 'content' => 'Demo', 'category' => 'General', 'published' => true]);
         Announcement::create(['staff_id' => Filament::auth()->id(), 'title' => 'Draft', 'content' => 'Demo', 'category' => 'General', 'published' => false]);
         $widget = Livewire::test(DashboardStats::class)->assertSuccessful();
         $stats = (new ReflectionMethod(DashboardStats::class, 'getStats'))->invoke($widget->instance());
-        $this->assertSame([2, 3, 1, 2], array_map(fn ($stat) => $stat->getValue(), $stats));
+        $this->assertSame($role === 'admin' ? [2, 3, 1, 2] : [2, 3, 1], array_map(fn ($stat) => $stat->getValue(), $stats));
         $this->assertSame('primary', $stats[0]->getColor());
         $this->assertSame('danger', $stats[1]->getColor());
         $this->assertSame([
             DocumentRequestResource::getUrl('index'), ComplaintResource::getUrl('index'),
-            AnnouncementResource::getUrl('index'), ResidentResource::getUrl('index'),
+            AnnouncementResource::getUrl('index'),
+            ...($role === 'admin' ? [ResidentResource::getUrl('index')] : []),
         ], array_map(fn ($stat) => $stat->getUrl(), $stats));
         $this->assertStringNotContainsString('wire:poll', $widget->html());
     }
