@@ -115,16 +115,37 @@ a:focus-visible {
     accent-color: var(--blue);
 }
 
-.forgot {
+.login-card .forgot {
     display: block;
-    margin: -6px 0 18px;
-    text-align: right;
-    font-size: 0.75rem;
-    color: var(--text);
-    text-decoration: none;
-}
-.forgot:hover {
+    width: fit-content;
+    height: auto;
+    min-height: 36px;
+    margin: 12px auto 0;
+    padding: 6px;
+    font-size: 0.55rem;
+    color: #3b3434;
+    background: transparent;
     text-decoration: underline;
+}
+.login-card .forgot:hover {
+    color: #a00000;
+    background: transparent;
+}
+
+.forgot-password-dialog {
+    text-align: left;
+}
+.forgot-password-dialog h2 {
+    color: var(--blue);
+}
+.forgot-password-dialog p {
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+.forgot-password-dialog a {
+    color: var(--blue);
+    overflow-wrap: anywhere;
 }
 
 button {

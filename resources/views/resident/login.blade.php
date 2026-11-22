@@ -22,6 +22,24 @@
     </form>
 
     <a class="register" href="{{ route('resident.register') }}">Don't have a resident account?</a>
+
+    <button type="button" class="forgot" data-open-dialog="forgot-password-dialog"
+        aria-haspopup="dialog" aria-controls="forgot-password-dialog">Forget Password</button>
+
+    <dialog id="forgot-password-dialog" class="document-dialog forgot-password-dialog"
+        aria-labelledby="forgot-password-title" aria-describedby="forgot-password-description">
+        <div class="document-dialog-head">
+            <h2 id="forgot-password-title">Forgot your password?</h2>
+        </div>
+        <div id="forgot-password-description">
+            <p>To get help accessing your resident account, please email
+                <a href="mailto:admin@baranagay.ph">admin@example.local</a>.</p>
+            <p>Include your account's email address and personal information, such as your full name and address,
+                so the administrator can identify your account.</p>
+            <p>The administrator will communicate with you by email to help you regain access.</p>
+        </div>
+        <button type="button" data-close-dialog autofocus>Close</button>
+    </dialog>
 @endsection
 
 @push('scripts')
