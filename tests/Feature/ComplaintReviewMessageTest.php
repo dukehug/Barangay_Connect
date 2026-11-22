@@ -62,6 +62,27 @@ class ComplaintReviewMessageTest extends TestCase
             ->get(route('resident.complaints.show', $complaint))->assertNotFound();
     }
 
+    public function test_office_history_precedes_attachments_and_only_displays_this_complaints_audit_events(): void
+    {
+        $emptyComplaint = Complaint::factory()->create();
+        $complaint = Complaint::factory()->create();
+        $staff = BarangayEmployee::factory()->create();
+        $newer = AuditLog::create(['table_affected' => 'complaints', 'record_id' => $complaint->id, 'action' => 'updated', 'staff_id' => $staff->id]);
+        $newer->forceFill(['created_at' => '2026-10-12 10:00:00'])->save();
+        $older = AuditLog::create(['table_affected' => 'complaints', 'record_id' => $complaint->id, 'action' => 'created', 'staff_id' => $staff->id]);
+        $older->forceFill(['created_at' => '2026-10-11 09:00:00'])->save();
+        AuditLog::create(['table_affected' => 'residents', 'record_id' => $complaint->id, 'action' => 'unrelated resident update', 'staff_id' => $staff->id]);
+        AuditLog::create(['table_affected' => 'complaints', 'record_id' => Complaint::factory()->create()->id, 'action' => 'unrelated complaint update', 'staff_id' => $staff->id]);
+
+        $this->actingAs($staff, 'employee')->get('/admin/complaints/'.$complaint->id.'/edit')
+            ->assertOk()->assertSeeInOrder(['Complaint details', 'Office Record & History', 'office-timeline', 'Attachments'])
+            ->assertSeeInOrder(['office-timeline-event is-latest', 'Updated', 'Oct 12, 2026 · 10:00', $staff->getFilamentName(), 'Created', 'Oct 11, 2026 · 09:00'])
+            ->assertSee('2 updates')->assertDontSee('Unrelated resident update')->assertDontSee('Unrelated complaint update');
+
+        $this->get('/admin/complaints/'.$emptyComplaint->id.'/edit')->assertOk()
+            ->assertSee('No history recorded yet.')->assertDontSee('class="office-timeline-event', false);
+    }
+
     public function test_staff_can_save_and_revise_a_message_without_changing_status(): void
     {
         $staff = BarangayEmployee::factory()->create(['role' => 'staff', 'is_active' => true]);

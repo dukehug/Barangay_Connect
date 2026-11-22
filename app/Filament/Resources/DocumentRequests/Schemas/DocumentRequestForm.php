@@ -26,19 +26,19 @@ class DocumentRequestForm
     {
         return $schema->columns(['default' => 1, 'xl' => 3])->components([
             Group::make([
-                Section::make('Application')->icon('heroicon-o-document-text')
+                Section::make('Application Details')->icon('heroicon-o-document-text')
                     ->schema([
                         Select::make('resident_id')->label('Resident')->relationship('resident', 'first_name')
                             ->getOptionLabelFromRecordUsing(fn (Resident $record): string => $record->full_name)->disabled()->required(),
                         Select::make('document_type_id')->label('Document')->relationship('documentType', 'document_type_name')->disabled()->required(),
                         Textarea::make('purpose')->disabled()->rows(4)->columnSpanFull(),
                     ])->columns(2)->columnSpanFull(),
-                Group::make(fn (EditDocumentRequest $livewire): array => [$livewire->getRelationManagersContentComponent()]),
-                Section::make('Office record & history')->icon('heroicon-o-clock')->collapsible()
+                Section::make('Office Record & History')->icon('heroicon-o-clock')->collapsible()
                     ->schema([View::make('filament.requests.summary')]),
+                Group::make(fn (EditDocumentRequest $livewire): array => [$livewire->getRelationManagersContentComponent()]),
             ])->columnSpan(['default' => 1, 'xl' => 2]),
             Group::make([
-                Section::make('Review & next step')->icon('heroicon-o-clipboard-document-check')
+                Section::make('Review & Next step')->icon('heroicon-o-clipboard-document-check')
                     ->description('Review the application and attachments before saving the next step.')
                     ->schema([
                         Select::make('status')->label('Next step')

@@ -20,7 +20,7 @@ class ComplaintForm
         return $schema->columns(['default' => 1, 'xl' => 3])->components([
 
             Group::make([
-                Section::make('Complaint details')
+                Section::make('Complaint Details')
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->schema([
                         Select::make('resident_id')
@@ -43,16 +43,16 @@ class ComplaintForm
                             ->columnSpanFull(),
                     ])->columns(2)->columnSpanFull(),
 
+                Section::make('Office Record & History')->icon('heroicon-o-clock')->collapsible()
+                    ->schema([View::make('filament.complaint-summary')])->columnSpanFull(),
                 Section::make('Attachments')->icon('heroicon-o-photo')->collapsible()
                     ->schema([
                         View::make('filament.complaint-attachments'),
                     ])->columnSpanFull(),
-                Section::make('Office record & history')->icon('heroicon-o-clock')->collapsible()
-                    ->schema([View::make('filament.complaint-summary')]),
             ])->columnSpan(['default' => 1, 'xl' => 2]),
 
             Group::make([
-                Section::make('Review & next step')->icon('heroicon-o-clipboard-document-check')
+                Section::make('Review & Next step')->icon('heroicon-o-clipboard-document-check')
                     ->schema([
                         Select::make('status')
                             ->label('Next step')

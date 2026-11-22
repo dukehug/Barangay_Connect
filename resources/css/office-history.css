@@ -1,0 +1,111 @@
+.office-record-summary {
+    --history-line: #e2e8f0;
+    --history-dot: #b8c3d4;
+    --history-surface: #fff;
+    --history-muted: #64748b;
+    --history-accent: var(--primary-600, #2563eb);
+    --history-accent-ring: var(--primary-50, #eff6ff);
+    display: grid;
+    gap: 1.75rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.dark .office-record-summary {
+    --history-line: #374151;
+    --history-dot: #6b7280;
+    --history-surface: #111827;
+    --history-muted: #9ca3af;
+    --history-accent: var(--primary-400, #60a5fa);
+    --history-accent-ring: var(--primary-950, #172554);
+}
+
+.office-history-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+
+.office-history-header h3,
+.office-timeline-heading h4 {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.office-history-header span,
+.office-timeline-heading time,
+.office-timeline-actor {
+    font-size: .75rem;
+    color: var(--history-muted);
+}
+
+.office-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 6px;
+}
+
+.office-timeline-event {
+    position: relative;
+    border-left: 2px solid var(--history-line);
+    padding: 0 0 1.75rem 1.5rem;
+}
+
+.office-timeline-event:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.office-timeline-event::before {
+    content: "";
+    position: absolute;
+    top: .375rem;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--history-dot);
+    box-shadow: 0 0 0 4px var(--history-surface);
+}
+
+.office-timeline-event.is-latest::before {
+    background: var(--history-accent);
+    box-shadow: 0 0 0 4px var(--history-accent-ring);
+}
+
+.office-timeline-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+}
+
+.office-timeline-heading time {
+    flex-shrink: 0;
+}
+
+.office-timeline-actor,
+.office-timeline-note,
+.office-timeline-allocation {
+    margin-top: .5rem;
+}
+
+.office-timeline-note {
+    white-space: pre-wrap;
+}
+
+.office-timeline-note,
+.office-timeline-allocation,
+.office-history-empty {
+    font-size: .875rem;
+}
+
+@media (max-width: 640px) {
+    .office-timeline-heading {
+        flex-direction: column;
+    }
+}

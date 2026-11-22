@@ -1,7 +1,10 @@
 @php
-    $document = $getRecord()->fresh()->load('reservations.resourceItem', 'events.staff');
+    $document = $getRecord()->fresh()->load([
+        'reservations.resourceItem',
+        'events' => fn (\Illuminate\Database\Eloquent\Relations\HasMany $query): \Illuminate\Database\Eloquent\Relations\HasMany => $query->reorder()->orderByDesc('created_at')->orderByDesc('id')->with('staff'),
+    ]);
 @endphp
-<div style="display: grid; gap: 1.5rem; line-height: 1.6; overflow-wrap: anywhere;">
+<div class="office-record-summary">
     <section>
         <h3><strong>Office record</strong></h3>
         <p>{{ $document->reference }} · {{ $document->status->getLabel() }} @if($document->application_kind) · {{ ucfirst($document->application_kind) }} application @endif</p>
@@ -26,16 +29,5 @@
         @endforeach
         </section>
     @endif
-    <section><h3><strong>History</strong></h3>
-        @forelse($document->events as $event)
-            <details style="margin-top: .75rem; padding: .75rem 1rem; border: 1px solid #94a3b8; border-radius: .5rem;"><summary style="cursor: pointer; font-weight: 500;">{{ $event->created_at->setTimezone('Asia/Manila')->format('M d Y H:i') }} · {{ $event->action }} @if($event->staff_id) · {{ $event->staff?->getFilamentName() ?? 'Former employee' }} @endif</summary>
-                <p style="white-space: pre-wrap">{{ $event->note }}</p>
-                @foreach(($event->details['allocations'] ?? $event->details['reservations'] ?? []) as $allocation)
-                    <p>Resource #{{ $allocation['resource_item_id'] }}: requested {{ $allocation['requested_quantity'] }}, allocated {{ $allocation['approved_quantity'] }} · {{ $allocation['starts_at'] }} – {{ $allocation['ends_at'] }}</p>
-                @endforeach
-            </details>
-        @empty
-            <p>No history recorded yet.</p>
-        @endforelse
-    </section>
+    @include('filament.history-timeline', ['events' => $document->events])
 </div>

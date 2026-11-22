@@ -113,6 +113,32 @@ class DocumentWorkflowTest extends TestCase
             ->assertSee($event->note)->assertDontSee($event->note, false);
     }
 
+    public function test_office_timeline_preserves_notes_and_allocations_before_attachments(): void
+    {
+        $request = $this->application();
+        $newer = $request->events()->create([
+            'action' => 'Allocation reviewed', 'staff_id' => $this->staff->id,
+            'note' => '<script>alert("note")</script>',
+            'details' => ['allocations' => [[
+                'resource_item_id' => 42, 'requested_quantity' => 5, 'approved_quantity' => 3,
+                'starts_at' => '2026-10-24 09:00', 'ends_at' => '2026-10-24 17:00',
+            ]]],
+        ]);
+        $older = $request->events()->create(['action' => 'Application submitted']);
+        $older->forceFill(['created_at' => now()->subDay()])->save();
+        $this->application()->events()->create(['action' => 'Unrelated application update']);
+
+        $this->actingAs($this->staff, 'employee')->get('/admin/document-requests/'.$request->id.'/edit')
+            ->assertOk()->assertSeeInOrder(['Application details', 'Office Record & History', 'office-timeline', 'Attachments'])
+            ->assertSeeInOrder(['office-timeline-event is-latest', 'Allocation reviewed', 'Oct 23, 2026 · 15:00', $this->staff->getFilamentName(), 'Application submitted', 'Oct 22, 2026 · 15:00'])
+            ->assertSee('Resource #42: requested 5, allocated 3')->assertSee('2026-10-24 09:00')
+            ->assertSee($newer->note)->assertDontSee($newer->note, false)->assertDontSee('Unrelated application update');
+
+        $emptyRequest = $this->application();
+        $this->get('/admin/document-requests/'.$emptyRequest->id.'/edit')->assertOk()
+            ->assertSee('No history recorded yet.')->assertDontSee('class="office-timeline-event', false);
+    }
+
     public function test_deadline_skips_weekends_preserves_minutes_and_uses_philippine_time(): void
     {
         $deadline = app(ConfirmationDeadline::class);
