@@ -13,7 +13,7 @@
         {{-- Separate the brand from the primary navigation. --}}
         <hr class="nav-divider" />
         <nav aria-label="Primary navigation">
-            <a data-nav="dashboard" @class(['active' => request()->routeIs('resident.dashboard*')]) href="{{ route('resident.dashboard') }}">
+            <a data-nav="dashboard" @class(['active' => request()->routeIs('resident.dashboard*')]) @if(request()->routeIs('resident.dashboard*')) aria-current="page" @endif href="{{ route('resident.dashboard') }}">
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg"
                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -22,8 +22,9 @@
                         d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 </svg>
                 <span class="nav-item-label">Dashboard</span>
+                <span class="nav-mobile-label">Home</span>
             </a>
-            <a data-nav="announcements" @class(['active' => request()->routeIs('resident.announcement*')]) href="{{ route('resident.announcements') }}">
+            <a data-nav="announcements" @class(['active' => request()->routeIs('resident.announcement*')]) @if(request()->routeIs('resident.announcement*')) aria-current="page" @endif href="{{ route('resident.announcements') }}">
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-megaphone" xmlns="http://www.w3.org/2000/svg"
                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -33,8 +34,9 @@
                     <path d="M8 6v8" />
                 </svg>
                 <span class="nav-item-label">Announcements</span>
+                <span class="nav-mobile-label">News</span>
             </a>
-            <a data-nav="documents" @class(['active' => request()->routeIs('resident.documents*')]) href="{{ route('resident.documents') }}">
+            <a data-nav="documents" @class(['active' => request()->routeIs('resident.documents*')]) @if(request()->routeIs('resident.documents*')) aria-current="page" @endif href="{{ route('resident.documents') }}">
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg"
                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -46,8 +48,9 @@
                     <path d="M16 17H8" />
                 </svg>
                 <span class="nav-item-label">My Documents</span>
+                <span class="nav-mobile-label">Documents</span>
             </a>
-            <a data-nav="complaints" @class(['active' => request()->routeIs('resident.complaints*')]) href="{{ route('resident.complaints') }}">
+            <a data-nav="complaints" @class(['active' => request()->routeIs('resident.complaints*')]) @if(request()->routeIs('resident.complaints*')) aria-current="page" @endif href="{{ route('resident.complaints') }}">
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-message-square-warning"
                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,8 +60,9 @@
                     <path d="M12 7v4" />
                 </svg>
                 <span class="nav-item-label">My Complaints</span>
+                <span class="nav-mobile-label">Complaints</span>
             </a>
-            <a data-nav="activity" @class(['active' => request()->routeIs('resident.activity*')]) href="{{ route('resident.activity') }}">
+            <a data-nav="activity" @class(['active' => request()->routeIs('resident.activity*')]) @if(request()->routeIs('resident.activity*')) aria-current="page" @endif href="{{ route('resident.activity') }}">
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg"
                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -66,16 +70,18 @@
 
                 </svg>
                 <span class="nav-item-label">My Activity</span>
+                <span class="nav-mobile-label">Activity</span>
             </a>
         </nav>
 
         {{--  resident profile --}}
         <div class="user">
-            <a class="user-profile" href="{{ route('resident.profile') }}" aria-label="View your profile">
+            <a @class(['user-profile', 'active' => request()->routeIs('resident.profile*')]) @if(request()->routeIs('resident.profile*')) aria-current="page" @endif href="{{ route('resident.profile') }}" aria-label="View your profile">
                 <span class="avatar" aria-hidden="true">
                     <img src="{{ auth('resident')->user()->profile_image_url ? route('resident.profile.photo') : asset('resident/images/profile-placeholder.svg') }}"
                         alt="" />
                 </span>
+                <span class="user-profile-label">Profile</span>
                 <span class="user-details">
                     <span class="user-name">{{ auth('resident')->user()->first_name }}</span>
                 </span>

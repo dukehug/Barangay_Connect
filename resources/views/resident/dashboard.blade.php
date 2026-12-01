@@ -25,7 +25,7 @@
                 </svg>
             </div>
             <h4>Document Request</h4>
-            <p>Request Official<br />Barangay Documents</p>
+            <p>Request official barangay documents.</p>
             <a class="btn" href="{{ route('resident.documents') }}">Request Document
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-arrow-right"
                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -47,11 +47,11 @@
                     <path d="M12 7v4" />
                 </svg>
             </div>
-            <h4>Complaint</h4>
+            <h4>Complaints</h4>
             <p>
-                File complaints about barangay<br />services or issues in your area
+                Report barangay service or neighborhood issues.
             </p>
-            <a class="btn" href="{{ route('resident.complaints') }}">File Complaints
+            <a class="btn" href="{{ route('resident.complaints') }}">File a Complaint
                 <svg aria-hidden="true" focusable="false" class="lucide lucide-arrow-right"
                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -94,7 +94,7 @@
                             <a href="{{ route('resident.announcement', $announcement) }}">{{ $announcement->title }}</a>
                         </h4>
                         <p class="date">{{ $announcement->posted_at?->format('M d, Y') }}</p>
-                        <p>{{ Str::limit(strip_tags($announcement->content), 180) }}</p>
+                        <p>{{ $announcement->excerpt(180) }}</p>
                     </div>
                 </li>
             @empty

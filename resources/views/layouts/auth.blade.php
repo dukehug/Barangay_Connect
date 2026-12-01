@@ -11,3 +11,7 @@
         @yield('content')
     </main>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('resident/js/password-visibility.js') }}" defer></script>
+@endpush

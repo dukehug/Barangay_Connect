@@ -1748,7 +1748,7 @@ summary {
     min-width: 0;
     min-height: 44px;
     border-radius: 8px;
-    color: #fff;
+    color: #475569;
     text-decoration: none;
 }
 .user-details {
@@ -1778,16 +1778,16 @@ summary {
     padding: 10px;
     border: 0;
     border-radius: 8px;
-    color: #fff;
+    color: #475569;
     background: transparent;
 }
 .dash-page .user-logout button:hover,
 .dash-page .user-profile:hover {
-    background: #ffffff20;
+    background: #eceff4;
 }
 .dash-page .user-profile:focus-visible,
 .dash-page .user-logout button:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--blue);
     outline-offset: 2px;
 }
 .dash-page .announcements-preview h4 a {
@@ -1886,7 +1886,7 @@ summary {
         grid-row: 1;
         justify-content: space-around;
         gap: 4px;
-        height: 48px;
+        height: 60px;
         min-width: 0;
         margin: 0;
         padding: 0;
@@ -1897,6 +1897,8 @@ summary {
     }
     .dash-page .user-profile {
         flex: 0 1 auto;
+        flex-direction: column;
+        gap: 5px;
         justify-content: center;
         min-width: 44px;
         min-height: 44px;
@@ -1907,6 +1909,12 @@ summary {
     }
     .dash-page .user-details {
         display: none;
+    }
+    .dash-page .user-profile-label {
+        display: block;
+        margin: 0;
+        font-size: 0.625rem;
+        line-height: 1.2;
     }
     .complaint-form-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -1947,4 +1955,135 @@ summary {
     min-height: 44px;
     padding: 10px 20px;
     font-size: 0.9rem;
+}
+
+/* Password controls share the input's border and keep a full touch target. */
+.login-card .password-field {
+    position: relative;
+    margin-bottom: 18px;
+}
+.login-card .password-field input {
+    height: 44px;
+    margin: 0;
+    padding-right: 48px;
+}
+.register-card .password-field {
+    margin: 0;
+}
+.login-card .password-toggle {
+    position: absolute;
+    inset: 0 0 auto auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #475569;
+    background: transparent;
+    border-radius: 8px;
+}
+.login-card .password-toggle:hover {
+    color: var(--blue);
+    background: var(--nav-active);
+}
+.dash-page .user-profile.active {
+    color: var(--nav-active-text);
+    background: var(--nav-active);
+}
+
+@media (max-width: 760px) {
+    .dash-page aside {
+        border-right: 0;
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -4px 20px rgb(23 36 58 / 6%);
+    }
+    .dash-page .services {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+    }
+    .dash-page .services .card {
+        min-width: 0;
+        padding: 20px 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: none;
+    }
+    .dash-page .services .icon {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 12px;
+    }
+    .dash-page .services .icon svg {
+        width: 24px;
+        height: 24px;
+    }
+    .dash-page .services h4 {
+        font-size: 0.9rem;
+    }
+    .dash-page .services p {
+        font-size: 0.75rem;
+        margin: 8px 0 16px;
+    }
+    .dash-page .services .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 4px;
+        font-size: 0.72rem;
+    }
+    .dash-page .services .btn svg {
+        display: none;
+    }
+    .documents-list-page .documents-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .documents-list-page .document-search {
+        width: 100%;
+        min-width: 0;
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .documents-list-page .document-search label {
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+    }
+    .documents-list-page .documents-toolbar > .btn {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 44px;
+        padding: 10px 14px;
+    }
+    .documents-list-page .document-type-filter {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+    }
+    .documents-list-page .documents-clear {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+    }
+    .documents-toolbar .document-page-size {
+        display: none;
+    }
+    .documents-list-page .document-search input,
+    .documents-list-page .document-type-filter select {
+        height: 44px;
+    }
+    .documents-request-table tr {
+        padding: 16px 0;
+        gap: 10px;
+    }
+    .dash-page .announcements-preview li > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
 }

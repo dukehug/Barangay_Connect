@@ -25,7 +25,7 @@
                             <span>{{ $announcement->posted_at->format('F j, Y') }}</span>
                             <span class="badge">{{ $announcement->category }}</span>
                         </div>
-                        <p>{{ Str::limit(strip_tags($announcement->content), 240) }}</p>
+                        <p>{{ $announcement->excerpt(240) }}</p>
                         <span class="read-more">Read
                             Announcement →</span>
                     </div>

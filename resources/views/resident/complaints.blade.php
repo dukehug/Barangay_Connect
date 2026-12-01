@@ -20,7 +20,7 @@
             @if((request()->filled('search') || request()->filled('category')))<a class="documents-clear" href="{{ route('resident.complaints') }}">Clear</a>@endif
             <div class="document-type-filter">
             
-                <select id="recordType" name="category">
+                <select aria-label="Complaint category" id="recordType" name="category">
                     <option value="">All categories</option>
                     @foreach ($complaintCategories as $category)
                         <option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>
@@ -71,7 +71,7 @@
                             @if(request()->filled('search') || request()->filled('category'))
                                 <a href="{{ route('resident.complaints') }}">Back to complaints →</a>
                             @else
-                                <button class="btn" type="button" data-open-dialog="complaintDialog">Create a Complaint →</button>
+                                <button class="btn" type="button" data-open-dialog="complaintDialog">File a Complaint →</button>
                             @endif
                         </td></tr>
                     @endforelse

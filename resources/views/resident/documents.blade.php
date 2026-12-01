@@ -7,7 +7,7 @@
             <h2>My Documents</h2>
             <p>Track your barangay document requests.</p>
         </div>
-        <a class="request-new" href="{{ route('resident.documents.create') }}">Request New</a>
+        <a class="request-new" href="{{ route('resident.documents.create') }}">Request Document</a>
     </section>
     <section class="documents-panel" aria-label="My Documents">
         <form class="documents-toolbar" method="GET" action="{{ route('resident.documents') }}">
@@ -18,7 +18,7 @@
             <button class="btn" type="submit">Search</button>
             @if((request()->filled('search') || request()->filled('document_type_id')))<a class="documents-clear" href="{{ route('resident.documents') }}">Clear</a>@endif
             <div class="document-type-filter">
-                <select id="recordType" name="document_type_id">
+                <select aria-label="Document type" id="recordType" name="document_type_id">
                     <option value="">All document types</option>
                     @foreach ($documentTypes as $type)
                         <option value="{{ $type->id }}" @selected((string) request('document_type_id') === (string) $type->id)>{{ $type->document_type_name }}</option>
@@ -70,7 +70,7 @@
                                 <a href="{{ route('resident.documents') }}">Back to requests →</a>
                             @else
                                 <form method="GET" action="{{ route('resident.documents.create') }}">
-                                    <button class="btn" type="submit">Create a request →</button>
+                                    <button class="btn" type="submit">Request Document →</button>
                                 </form>
                             @endif
                         </td></tr>
