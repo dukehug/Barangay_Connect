@@ -8,11 +8,16 @@
 }
 
 :root {
-    --blue: #2c9be6;
-    --blue-hover: #2184c7;
-    --nav-surface: #f6f7fb;
-    --nav-active: #e8f4fc;
-    --nav-active-text: #176b9f;
+    --blue: #1890ff;
+    --blue-hover: #0875d1;
+    --blue-soft: #e6f4ff;
+    --nav-surface: #1890ff;
+    --nav-text: #fff;
+    --nav-hover: #0c80e8;
+    --nav-border: #65b5ff;
+    --nav-active: #0968bf;
+    --nav-active-text: #fff;
+    --nav-focus: #fff;
     --text: #111;
     --border: #cfcfcf;
 }
@@ -198,7 +203,7 @@ button:hover {
     min-height: 100vh;
     font-family: "Poppins", Arial, sans-serif;
     color: var(--text);
-    background: #f6f6fb;
+    background: #eaf5ff;
 }
 /* Lucide outline icons share a consistent stroke and inherit their surrounding color. */
 .dash-page .lucide {
@@ -246,8 +251,8 @@ button:hover {
     height: 100vh;
     padding: 20px 14px;
     background: var(--nav-surface);
-    color: #334155;
-    border-right: 1px solid #e2e8f0;
+    color: var(--nav-active-text);
+    border-right: 1px solid var(--nav-border);
 }
 .dash-page .brand {
     display: flex;
@@ -269,7 +274,7 @@ button:hover {
     align-self: stretch;
     margin: 0 8px 16px;
     border: 0;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--nav-border);
 }
 .dash-page aside nav a {
     display: flex;
@@ -278,7 +283,7 @@ button:hover {
     padding: 10px;
     margin-bottom: 4px;
     font-size: 0.82rem;
-    color: #475569;
+    color: var(--nav-text);
     text-decoration: none;
     border-radius: 6px;
     transition: background-color 160ms ease;
@@ -290,7 +295,7 @@ button:hover {
 /* Distinguish hover feedback from the persistent current-page indicator. */
 @media (hover: hover) {
     .dash-page aside nav a:hover {
-        background-color: #eceff4;
+        background-color: var(--nav-hover);
     }
 
     .dash-page aside nav a.active:hover {
@@ -305,7 +310,7 @@ button:hover {
 
 /* Keep keyboard focus distinct from the current-page indicator. */
 .dash-page aside nav a:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--nav-focus);
     outline-offset: 2px;
 }
 
@@ -320,7 +325,7 @@ button:hover {
     align-items: center;
     gap: 10px;
     padding: 12px 10px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--nav-border);
     font-size: 0.82rem;
     font-weight: 500;
 }
