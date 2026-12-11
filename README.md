@@ -1,182 +1,169 @@
 # Barangay Connect
 
-A barangay service portal with a resident-facing application and a staff administration panel. Residents can register, request documents, submit complaints, read announcements, and track their applications. Staff review requests and complaints through Filament at `/admin`.
+**A simpler way for residents and barangay staff to stay connected.**
 
-The project runs on PHP 8.5, Laravel 13, Filament 5, and PostgreSQL. The frontend uses Blade, Livewire, Tailwind CSS 4, Vite 8, and Leaflet 1.9.4. Private attachments use Spatie Laravel Media Library 11 with image and PDF previews. Use `composer.lock` and `package-lock.json` for reproducible dependency versions.
+Barangay Connect is a website for local community services. Residents can request documents, report concerns, and follow updates from a phone or computer. Staff have one place to review requests, respond to complaints, and share announcements.
 
-## Features
+![Resident dashboard with document requests, complaints, and announcements](screenshot/S1.png)
 
-- **Resident portal:** registration, login with remember-me, profile and photo updates, published announcements, dashboard, activity history, and searchable document and complaint lists.
-- **Document requests:** Barangay Clearance, Barangay Certification, and Request for Use / Closure, with supporting uploads, reference numbers, review notes, revision requests, and event history.
-- **Office workflows:** payment and receipt recording, manual RBI verification, printing, officer signatures, pickup, and release tracking.
-- **Resource reservations:** street use or closure and equipment borrowing, availability checks, partial arrangements requiring resident confirmation, and equipment issue/return tracking.
-- **Complaints:** configurable complaint types, optional evidence and map location, staff review messages, and status tracking.
-- **Administration:** announcements with rich content, dashboard statistics, global search, employee accounts, role permissions, and audit logs.
+## Why we built it
 
-## Local setup
+Applying for a document or following up on a concern can mean repeated office visits and scattered paperwork. Barangay Connect brings applications, updates, and records together so residents can check progress and staff can see what needs attention.
 
-Install PHP 8.5 with PDO PostgreSQL, Composer, and Node.js 22.12+ with npm. Enable PDO SQLite for the default test suite. Create a PostgreSQL database and user before starting.
+## What you can do
+
+| Feature | How it helps |
+| --- | --- |
+| **Request documents** | Apply for Barangay Clearance or Barangay Certification, upload supporting files, and check when a document is ready for pickup. |
+| **Report a concern** | Submit a complaint, add evidence and a map location, and follow its status and messages from the office. |
+| **Request streets or equipment** | Apply for street use or closure, or ask to borrow available barangay equipment. Review and confirm arrangements offered by staff. |
+| **Read announcements** | Find community news, events, and notices in one place. |
+| **Track your activity** | View your requests, complaints, and updates through your resident account. |
+| **Manage office work** | Staff can review applications, record office payments, prepare documents, track pickup and equipment returns, and manage announcements. Administrators also manage staff access and review activity logs. |
+
+Document payments and pickup still take place at the barangay office. The website helps residents submit information and follow progress before visiting.
+
+## A look inside
+
+**Staff dashboard:** see pending requests, open complaints, and an overview of community services.
+
+![Staff dashboard with pending requests and service statistics](screenshot/S1-Admin.png)
+
+**On mobile:** access services and check complaint progress, office messages, and the reported location.
+
+<p>
+  <img src="screenshot/S1%20mobile.png" alt="Mobile resident dashboard with service shortcuts and announcements" width="300">
+  <img src="screenshot/S3%20Mobile.png" alt="Mobile complaint page showing progress, office messages, and a map location" width="300">
+</p>
+
+<details>
+<summary>More screenshots: sign-in and announcements</summary>
+**Resident sign-in**
+
+![Resident sign-in page](screenshot/S0.png)
+
+**Community announcements**
+
+![Announcements page with community news and events](screenshot/S2.png)
+
+</details>
+
+*Screenshots show sample content used while developing the project.*
+
+## Self-hosting
+
+These steps are for a **new installation** on your own server or PHP hosting account. You will need terminal access and:
+
+- PHP **8.5**, Composer, and PHP's PostgreSQL extension (`pdo_pgsql`).
+- PostgreSQL, with an empty database and a database user that can create tables.
+- Node.js **22.12+**, npm, and Git.
+- An Apache or Nginx website configured to run Laravel through PHP, with a domain and HTTPS enabled.
+
+### 1. Download the project
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/dukehug/Barangay_Connect.git barangay-connect
 cd barangay-connect
 cp .env.example .env
-composer install
-php artisan key:generate --no-interaction
 ```
 
-Edit `.env`: set `APP_NAME`, `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `SEED_ADMIN_EMAIL`, and `SEED_ADMIN_PASSWORD`. Keep `DB_CONNECTION=pgsql`. Optional `SEED_ADMIN_FIRST_NAME` / `SEED_ADMIN_LAST_NAME` set the administrator's name, and `BARANGAY_OFFICE_NAME` overrides the office name in `config/barangay.php`. Quote passwords containing spaces or `#`. Do not commit `.env`.
+### 2. Set your website and database details
+
+Open `.env` and update these values. Replace the example domain, email, and passwords with your own. Use the database and user you created above.
+
+```dotenv
+APP_NAME="Barangay Connect"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://barangay.example.com
+
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=barangay_connect
+DB_USERNAME=barangay_user
+DB_PASSWORD="replace-with-your-database-password"
+
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD="replace-with-a-strong-admin-password"
+SESSION_SECURE_COOKIE=true
+QUEUE_CONNECTION=sync
+```
+
+`QUEUE_CONNECTION=sync` keeps this small installation simple by running jobs immediately, without a separate background worker. Keep `.env` private.
+
+### 3. Install and prepare the application
+
+Run these commands from the project folder:
 
 ```bash
+composer install --no-dev --optimize-autoloader --no-interaction
+php artisan key:generate --no-interaction
 php artisan config:clear --no-interaction
-php artisan migrate --seed --no-interaction
+php artisan migrate --seed --force --no-interaction
 php artisan storage:link --no-interaction
 npm ci
 npm run build
-composer run dev
+php artisan optimize --no-interaction
+php artisan filament:optimize --no-interaction
 ```
 
-`composer run dev` starts the application server, queue listener, log viewer, and Vite development server. For serving built assets without these development processes, use `php artisan serve --no-interaction` instead. Composer publishes Filament assets automatically; the resident portal also requires the Vite build or a running Vite development server.
+This creates the tables, administrator account, and default document and complaint types. With `APP_ENV=production`, sample accounts and demo records are not added. Run the seeding step only for initial setup; running it again resets the administrator's password to the value in `.env`.
 
-| Entry point | URL |
+### 4. Connect your domain and enable scheduled tasks
+
+In your web server or hosting panel:
+
+- Set the website's document root to the project's **`public/`** folder, for example `/var/www/barangay-connect/public`.
+- Enable Laravel URL routing: requests that are not existing files must go through `public/index.php`.
+- Allow the PHP process to write to **`storage/`** and **`bootstrap/cache/`**.
+
+Add this cron entry under the account that runs the application. Replace `/var/www/barangay-connect` with your actual project path, and use the full path to your PHP 8.5 executable if needed:
+
+```cron
+* * * * * cd /var/www/barangay-connect && php artisan schedule:run --no-interaction >> /dev/null 2>&1
+```
+
+This checks expired reservation confirmations and cleans up temporary uploads automatically.
+
+### 5. Open the website
+
+- **Residents:** open your domain and choose the registration link to create an account.
+- **Staff:** open `/admin` on your domain and sign in with the administrator email and password from step 2.
+
+Before inviting residents, update the office name and contact details in `config/barangay.php`, then rerun `php artisan optimize --no-interaction`. Add your actual streets and equipment under **Streets & Equipment** in the staff panel and set their availability. Keep regular backups of the PostgreSQL database, `storage/app`, and your `.env` file in a private location.
+
+## Built with
+
+PHP 8.5, Laravel 13, Filament 5, PostgreSQL, Livewire, Tailwind CSS, and Leaflet.
+
+## Our team
+
+| Name | Contribution |
 | --- | --- |
-| Resident login | `http://localhost:8000/` |
-| Resident registration | `http://localhost:8000/register` |
-| Resident dashboard | `http://localhost:8000/dashboard` |
-| Staff panel | `http://localhost:8000/admin` |
+| Alicaway, Edrick C | Full Stack Development & Deployment |
+| Francisco, Ashley Renee P. | Database |
+| Labastida, Anthony Kynth. | System Analysis |
+| Tan, Nathan Stephen R. | Documentation |
+| Xu, Yong Lou. | Lead Programmer |
+| Julio, Paul Benedict | Team Leader / Project Manager |
 
-Log in to the staff panel with the configured seed administrator. Resident authentication uses the `resident` guard; staff authentication uses the separate `employee` guard.
+**Instructors**
 
-Run `php artisan schedule:work --no-interaction` in a separate terminal when testing confirmation expiry and temporary-upload cleanup. The development command does not start the scheduler.
+- Maricel Barrameda
+- Lesliean Latosa 
 
-Do not run `migrate:fresh` on an existing database whose data you need. The setup above uses additive migrations.
+**Testers**
 
-## Seeders and demo accounts
+- Elijah Auza
+- Randolph Resurreccion
+- John Steven Maluenda
 
-`DatabaseSeeder` always runs `AdminSeeder`, `DocumentTypeSeeder`, and `ComplaintTypeSeeder`; it runs `DemoDataSeeder` automatically only when `APP_ENV=local`.
+## Thank you
 
-- `AdminSeeder` reads `config/barangay.php`, not `env()` directly. Missing credentials fail with a clear message. Re-running it updates the matching administrator's password, name, role and enabled state to the configured values. Do not rerun it accidentally with outdated credentials.
-- `DocumentTypeSeeder` restores the three document types from `config/barangay.php`. Barangay Clearance has a fee of **50.00** and a processing time of **5 days**. Barangay Certification and Request for Use / Closure have a fee of **0.00** and no configured processing-day estimate. All three enable supporting documents; required upload kinds depend on the application.
-- `ComplaintTypeSeeder` creates Noise, Sanitation, Public Safety, Roads and Infrastructure, Barangay Services, and Other without overwriting existing types.
-- `ResourceItemSeeder` is optional and is not called by `DatabaseSeeder`. It creates Chairs, Tables, and Tents as inactive equipment with zero stock. An administrator must set verified quantities and enable items before residents can request them.
-- `DemoDataSeeder` and the older `WorkflowDemoSeeder` reject all environments except `local` and `testing`, including direct calls. They are not production seeders.
-- DemoDataSeeder adds 15 residents, 30 requests across the current and previous five calendar months, 10 complaints, and 6 announcements (3 published). It reuses residents and document types. A second run does not duplicate these records or reset their processing state.
-- Local demo employee: `demo-staff@example.test` / `password`.
-- Disabled local employee: `demo-inactive@example.test` / `password` (login must fail).
-- Local demo residents: `demo-resident-1@example.test` through `demo-resident-15@example.test` / `password`. Log in at `/`.
-- Demo attachment: `storage/app/public/demo/seed-evidence.txt`.
+Thank you to every teammate for the time, effort, and care you put into this project. To our instructors, thank you for your guidance and encouragement throughout the semester. To our testers, thank you for trying the system, finding problems, and helping us improve it.
 
-Run individual seeders as needed:
+Barangay Connect is a shared achievement, and we are grateful to everyone who helped bring it to life.
 
-```bash
-php artisan db:seed --class=DocumentTypeSeeder --no-interaction
-php artisan db:seed --class=ComplaintTypeSeeder --no-interaction
-php artisan db:seed --class=ResourceItemSeeder --no-interaction
-php artisan db:seed --class=DemoDataSeeder --no-interaction
-```
+---
 
-Do not include demo credentials in production provisioning.
-
-Factories support `BarangayEmployee::factory()->admin()` and `->inactive()`. Pending requests/complaints have no handler; other generated statuses have an employee. Published announcements have `posted_at`; drafts do not.
-
-## Document workflows and storage
-
-| Category | Main review flow |
-| --- | --- |
-| Clearance | Pending review → office payment → ready to print → ready for pickup → released |
-| Certification | Pending review → manual RBI verification / ready to print → officer signature → ready for pickup → released |
-| Use / Closure | Pending review → approved arrangement, or resident confirmation of an offered arrangement → ready → released |
-
-Staff can return pending applications for revision or reject them with a review note. Residents can revise eligible applications and accept an offered arrangement, request its revision, or cancel when the current status permits. Partial resource arrangements require confirmation. Confirmation hours default to 48 in `workflow_settings`; expired offers release resource holds. Payments are recorded at the office; there is no online checkout.
-
-Document and complaint evidence supports PDF, JPEG, and PNG files up to 10 MB each. New evidence is stored on the `private` disk at `storage/app/private`; previews and downloads check resident ownership or employee access. `storage:link` exposes only the public disk, including legacy demo evidence. Temporary resident uploads expire after 24 hours and are pruned hourly by the scheduler.
-
-For an existing installation with legacy request attachments, run this after migrations:
-
-```bash
-php artisan documents:import-attachments --no-interaction
-```
-
-The import copies legacy private files into Media Library, retains originals, skips attachments already imported, and reports missing files or other failures. Back up both the database and uploaded files before upgrading.
-
-## Tests
-
-Default tests use SQLite in memory and never the development PostgreSQL database:
-
-```bash
-php artisan config:clear --no-interaction
-php artisan test --compact --no-interaction
-node --test tests/Unit/*.test.js
-```
-
-For PostgreSQL compatibility, create a separate database named **barangay_connect_test** on the test server. The configured DB user must own it or have permission to create/drop tables within it. Use `.env.testing` for dedicated test host/user/password settings; it is ignored by Git. Never point testing at a production server.
-
-```bash
-php artisan test --compact --configuration=phpunit.pgsql.xml --no-interaction
-```
-
-`phpunit.pgsql.xml` forces the database to `barangay_connect_test` and clears `DB_URL`; connection credentials come from `.env.testing` or the environment. Tests will rebuild this database. `tests/TestCase.php` rejects cached configuration and any database except SQLite `:memory:` or PostgreSQL `barangay_connect_test`, before database-refresh traits execute. Do not run concurrent suites against the same PostgreSQL test database.
-
-PHP coverage includes resident registration and sessions, ownership checks, document workflows and uploads, resource allocation, complaint types and locations, staff review messages, rich announcements, search, role permissions, auditing, and seeder safety. The separate Node tests cover resident alerts, session behavior, and complaint location handling.
-
-Run a focused PHP test with `php artisan test --compact tests/Feature/DocumentWorkflowTest.php --no-interaction`. After PHP changes, format with `vendor/bin/pint --dirty --format agent`.
-
-## Authorization
-
-Both roles must be active to enter the panel; authentication middleware also persists across Livewire requests. Authorization is defined in `app/Policies`, automatically discovered by Laravel.
-
-| Resource | View | Create | Update | Delete |
-| --- | --- | --- | --- | --- |
-| Announcement | Admin, Staff | Admin, Staff | Admin, Staff | Admin |
-| Complaint | Admin, Staff | No | Admin, Staff (review status and message) | Admin |
-| ComplaintType | Admin | Admin | Admin | Admin, only without complaints |
-| DocumentRequest | Admin, Staff | No | Admin, Staff (workflow actions) | No |
-| DocumentType | Admin, Staff | Admin, Staff | Admin, Staff | Admin, only without requests |
-| ResourceItem | Admin, Staff | Admin | Admin | No |
-| Resident | Admin, Staff | No | No | Admin, only without requests or complaints |
-| BarangayEmployee | Admin | Admin | Admin | No |
-| AuditLog | Admin | No | No | No |
-
-No resource allows bulk deletion. Administrators cannot change their own role or enabled state through the employee form; the save hook also strips attempted changes to these fields. Blank edit passwords preserve the original hash.
-
-This table describes staff-panel access. Residents create their own requests and complaints through the portal; resident controllers enforce ownership for private records and attachments.
-
-## Schema / ERD handoff
-
-The migrations are the source of truth. Names below are the actual implemented columns, not conceptual ERD aliases.
-
-| Table | Important implemented fields / differences |
-| --- | --- |
-| barangay_employees | `first_name`, `middle_name`, `last_name`, `contact_number`, `email`, `password`, `role`, `is_active`, `remember_token`, timestamps |
-| residents | `email_verified_at`, `birth_date`, `contact_number`, `resident_address`, `profile_image_url`, `password`, `remember_token`; registration time is `created_at` |
-| document_types | `document_type_name`, `document_type_description`, `document_type_fee`, `category`, `processing_days`, `is_active`, `is_required_other_documents` |
-| document_requests | `reference`, `resident_id`, `document_type_id`, nullable `staff_id`, `purpose`, `category`, `application_kind`, `status`, `review_note`, payment and confirmation fields |
-| request_attachments / media | Request attachment kind, file metadata, display order, and Media Library storage records |
-| resident_document_uploads | Resident-owned temporary upload tokens and kinds, linked to Media Library files |
-| resource_items / request_reservations | Resource inventory, requested/approved/issued/returned quantities, and reservation start/end times |
-| request_events / workflow_settings | Request action history with notes/details, and confirmation-hour settings |
-| complaints | `reference`, `resident_id`, nullable `staff_id`, `complaint_type_id`, `complaint_type`, `content`, legacy `attachment_url`, `status`, `review_note`, `latitude`, `longitude` |
-| complaint_types | `name`, `is_active`, `sort_order`, timestamps |
-| announcements | `staff_id`, `title`, `content`, `category`, `published`, nullable `posted_at`, timestamps |
-| audit_logs | `staff_id`, `action`, `table_affected`, `record_id`, **only `created_at`**; `record_id` has no foreign key |
-
-RequestStatus: `pending`, `needs_revision`, `awaiting_payment`, `awaiting_confirmation`, `approved`, `processing`, `awaiting_signature`, `ready`, `released`, `rejected`, `cancelled`, `expired`.
-ComplaintStatus: `pending`, `in_progress`, `resolved`, `rejected`.
-EmployeeRole: `admin`, `staff`.
-
-These are PHP backed enums; database status columns remain strings. Eloquent rejects invalid values, but direct SQL bypasses casts and model events.
-
-AuditObserver tracks employee-originated create/update/delete events on the nine models registered in `AppServiceProvider`, excludes AuditLog, ignores timestamp-only / employee remember-token-only updates, and skips operations without an authenticated employee. Bulk SQL updates do not trigger it. Audit logs contain no passwords or change payloads. Real password changes are still audited as generic updates. Document request events separately retain workflow actions, notes, and details.
-
-## Production checklist
-
-- Configure `APP_ENV=production`, `APP_DEBUG=false`, HTTPS `APP_URL`, and `SESSION_SECURE_COOKIE=true`. Enforce HTTPS at the web server / load balancer. Do not change local development values to production just to test this checklist.
-- Use `composer install --no-dev --optimize-autoloader`. Boost is a dev dependency; MCP is a transitive dev dependency in `composer.lock`. Neither belongs in production installation.
-- Build frontend assets with `npm ci && npm run build` and include `public/build` in the deployment. Point the web server document root at `public/`.
-- Use `php artisan migrate --force --no-interaction`, `php artisan db:seed --force --no-interaction`, and `php artisan storage:link --no-interaction` after setting real administrator credentials. No demo seeder runs in production.
-- Change the provisioned admin password after handoff. Remember that re-running AdminSeeder resets it to the configured seed password.
-- Review `config/barangay.php` for the office name, contact numbers, and document defaults. Configure actual resource inventory in the staff panel before enabling reservations.
-- Run `php artisan optimize --no-interaction` and `php artisan filament:optimize --no-interaction` after environment setup. `storage` and `bootstrap/cache` must be writable by the runtime user.
-- Configure the deployment scheduler to run `php artisan schedule:run --no-interaction` every minute from the application directory. It expires overdue confirmations every minute and prunes temporary resident uploads hourly.
-- Arrange PostgreSQL and uploaded-file backups on the deployment infrastructure, with protected credentials, a defined schedule, retention, and off-host storage. Verify restoration into a separate environment. This repository does not provision a server backup schedule or HTTPS certificate.
-- Before handoff, review `git status`, include new source/config/test files in a commit and push it. A local working tree containing untracked files is not a reproducible remote clone.
